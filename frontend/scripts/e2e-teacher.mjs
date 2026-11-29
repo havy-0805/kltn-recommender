@@ -40,14 +40,15 @@ const res = await fetch(`${base}/api/attempts`, {
 const { attempt } = await res.json()
 
 await page.getByRole('status').getByText('Bài nộp mới').waitFor({ timeout: 5000 })
-await page.getByText('1 bài nộp · 1 chưa đọc').waitFor()
+const notificationRow = page.getByRole('main').locator(`a[href="/teacher/attempts/${attempt.attempt_id}/diagnosis"]`)
+await notificationRow.getByLabel('Chưa đọc', { exact: true }).waitFor()
 await shot('t01-notification-live')
 
 await page.getByRole('status').getByRole('link', { name: 'Xem chẩn đoán' }).click()
-await page.getByText(/Điểm yếu ưu tiên gán học liệu/).waitFor()
+await page.getByRole('heading', { name: 'Điểm yếu cần ưu tiên', exact: true }).waitFor()
 await shot('t02-diagnosis')
 
-await page.getByLabel('Số chuyên đề đề xuất').selectOption('5')
+await page.getByLabel('Số học liệu đề xuất').selectOption('5')
 await page.getByRole('link', { name: 'Xem học liệu đề xuất' }).click()
 await page.getByRole('heading', { name: 'Học liệu đề xuất' }).waitFor()
 await shot('t03-recommendations')
@@ -64,12 +65,14 @@ await page.getByRole('banner').getByRole('link', { name: 'Kết quả học sinh
 await page.getByRole('searchbox', { name: 'Tìm học sinh' }).fill('ha nhi')
 await shot('t06-results-search')
 await page.getByRole('link', { name: 'Nguyễn Hà Nhi' }).first().click()
-await page.getByText(/Điểm yếu ưu tiên gán học liệu/).waitFor()
+await page.getByRole('heading', { name: 'Điểm yếu cần ưu tiên', exact: true }).waitFor()
 await shot('t07-results-open-student')
 
 await page.getByRole('button', { name: /^Thông báo/ }).click()
 await page.getByRole('link', { name: 'Xem tất cả thông báo' }).click()
 await page.getByRole('heading', { name: 'Thông báo', exact: true }).waitFor()
+await notificationRow.waitFor()
+await notificationRow.getByLabel('Chưa đọc', { exact: true }).waitFor({ state: 'detached' })
 await shot('t08-notifications-read')
 
 await browser.close()

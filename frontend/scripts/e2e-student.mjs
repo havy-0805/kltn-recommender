@@ -70,7 +70,7 @@ await page.getByRole('banner').getByRole('link', { name: 'Trang chủ' }).click(
 await shot('11-home-after')
 await page.getByRole('banner').getByRole('link', { name: 'Lịch sử học tập' }).click()
 await page.locator('a[href^="/student/history/"]').nth(1).click()
-await page.getByText('Phần cần luyện thêm', { exact: true }).waitFor()
+await page.getByText('Kết quả phân tích đã lưu', { exact: true }).waitFor()
 await shot('12-history-detail')
 
 await browser.close()
