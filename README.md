@@ -102,9 +102,11 @@ uv run python -m scripts.create_accounts <mật_khẩu_mới>   # đổi mật k
 
 ## Kiểm thử
 
+Chạy lần lượt các lệnh sau từ thư mục gốc của dự án.
+
 ```bash
-cd backend && uv run pytest && uv run ruff check . && uv run mypy .
-cd frontend && npm run typecheck && npm run lint && npm test && npm run build
+(cd backend && uv run pytest && uv run ruff check . && uv run mypy .)
+(cd frontend && npm run typecheck && npm run lint && npm test && npm run build)
 ```
 
 Kiểm thử đầu cuối (Playwright, cần web đang chạy): `node frontend/scripts/e2e-student.mjs`,
