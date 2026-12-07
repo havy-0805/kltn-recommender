@@ -329,8 +329,11 @@ def _diagnosis_reason(incorrect: int, total: int, wrong_nos: list[int], incorrec
     return text
 
 
-def _level_reason(total_score: float, is_critical: bool, target_lvl: int, basic_slip: bool = False) -> str:
-    """basic_slip: sai ≥ 50% câu cơ bản nhưng chưa đủ số câu để kết luận Hổng kiến thức nền."""
+def _level_reason(total_score: float, is_critical: bool, target_lvl: int, basic_slip: bool = False,
+                  shifted: bool = False) -> str:
+    """basic_slip: sai ≥ 50% câu cơ bản nhưng chưa đủ số câu để kết luận Hổng kiến thức nền.
+    shifted: học liệu được chọn khác Level mục tiêu; khi đó bỏ ghi chú "chưa coi là hổng nền" ở khoảng 5.0–7.75
+    để lý do đi một mạch, nhưng ở nhánh ≥ 8.0 vẫn giữ "sai câu cơ bản" vì Level mục tiêu được tính từ chính điều này."""
     score = _score_text(total_score)
     if total_score < 5.0:
         band = f'điểm {score} < 5.0 nên ôn nền tảng'
@@ -338,7 +341,7 @@ def _level_reason(total_score: float, is_critical: bool, target_lvl: int, basic_
         band = f'điểm {score} trong khoảng 5.0–7.75'
         if is_critical:
             band += ', nhưng sai câu cơ bản nên hạ về nền tảng'
-        elif basic_slip:
+        elif basic_slip and not shifted:
             band += ', chỉ sai 1 câu cơ bản nên chưa coi là hổng kiến thức nền'
     else:
         band = f'điểm {score} ≥ 8.0 nên không nhận Level 1' + (
@@ -586,9 +589,9 @@ def recommend_for_attempt(ds: Dataset, attempt_id: str, top_k: int = 3,
         actual_lvl = int(chosen['target_level'])
         covered = sorted(t for t in material_types.get(str(chosen['material_id']), set()) if t in unit_types)
         shifted = actual_lvl != target_lvl
-        # Đổi Level thì bỏ ghi chú "chưa coi là hổng nền" để lý do đi một mạch: mục tiêu → Level được chọn và vì sao
         level_reason = _level_reason(total_score, bool(sk['is_critical']), target_lvl,
-                                     basic_slip=bool(sk['basic_wrong']) and not bool(sk['is_critical']) and not shifted)
+                                     basic_slip=bool(sk['basic_wrong']) and not bool(sk['is_critical']),
+                                     shifted=shifted)
         if tentative_basic:
             level_reason = 'câu chưa đúng là câu cơ bản nên ôn lại từ mức Cơ bản → Level 1'
         if shifted:

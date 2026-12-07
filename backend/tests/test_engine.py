@@ -166,6 +166,17 @@ def test_high_score_basic_slip_still_reviews_traps() -> None:
     assert 'rà soát bẫy' in rec['reason']
 
 
+def test_high_score_basic_slip_reason_kept_when_level_shifted(real_ds: Dataset) -> None:
+    # ATT_037 (8.5 điểm) sai câu 4 là câu cơ bản ở Từ loại: mục tiêu Level 2, học liệu lệch lên Level 3.
+    # Lý do phải nói "sai câu cơ bản", không được nói "sai câu khó" chỉ vì học liệu đổi Level.
+    res = recommend_for_attempt(real_ds, 'ATT_037')
+    rec = next(r for r in res['recommendations'] if r['skill_id'] == 'SK_WORD_FORM')
+    assert rec['assigned_target_level'] == 2
+    assert rec['material_actual_level'] == 3
+    assert 'sai câu cơ bản nên rà soát bẫy' in rec['reason']
+    assert 'sai câu khó' not in rec['reason']
+
+
 def test_high_score_never_receives_level1() -> None:
     answers = [('SK_A', 1, 0), ('SK_A', 1, 0)] + [('SK_B', 2, 1)] * 8
     res = run_v3(make_ds(8.0, answers, [('SK_A', 1)]), 'A1')
