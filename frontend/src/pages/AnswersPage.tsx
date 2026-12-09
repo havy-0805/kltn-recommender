@@ -1,13 +1,13 @@
 import { clsx } from 'clsx'
-import { BookOpen, Check, Lightbulb, X } from 'lucide-react'
+import { Activity, BookOpen, Check, Lightbulb, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useAnswers, useAttempt, type AnswerReview, type Attempt } from '../api/client'
 import { Breadcrumb, type Crumb } from '../components/Breadcrumb'
 import { OptionText } from '../components/OptionText'
 import { PassageText } from '../components/PassageText'
 import { QuestionMedia } from '../components/QuestionMedia'
-import { Badge, Card, ErrorState, LoadingState, type BadgeTone } from '../components/ui'
+import { Badge, Card, ErrorState, LinkButton, LoadingState, type BadgeTone } from '../components/ui'
 import { formatDateTime, formatScore } from '../lib/format'
 
 type Status = 'correct' | 'wrong' | 'blank'
@@ -80,9 +80,12 @@ function Answers({
             {attempt.student.full_name} · {attempt.exam.exam_title} · nộp lúc {formatDateTime(attempt.submitted_at)}
           </p>
         </div>
-        <p className="text-sm text-slate-500">
-          Điểm <span className="text-2xl font-bold text-slate-900">{formatScore(attempt.total_score)}</span> / 10
-        </p>
+        <div className="flex flex-col items-end gap-3">
+          <p className="text-sm text-slate-500">
+            Điểm <span className="text-2xl font-bold text-slate-900">{formatScore(attempt.total_score)}</span> / 10
+          </p>
+          <QuickLinks attempt={attempt} role={role} />
+        </div>
       </div>
 
       <Card className="space-y-4 p-6">
@@ -137,6 +140,72 @@ function Answers({
         <Card className="p-8 text-center text-sm text-slate-500">Không có câu nào trong mục này.</Card>
       ) : (
         shown.map((r) => <AnswerCard key={r.question.question_id} review={r} role={role} />)
+      )}
+
+      <NextSteps
+        attempt={attempt}
+        role={role}
+        wrongCount={counts.wrong + counts.blank}
+        onShowWrong={() => {
+          setFilter('wrong')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+      />
+    </div>
+  )
+}
+
+/** Cuối trang: gợi ý bước tiếp theo thay vì để trống sau câu cuối cùng. */
+function NextSteps({
+  attempt,
+  role,
+  wrongCount,
+  onShowWrong,
+}: {
+  attempt: Attempt
+  role: 'student' | 'teacher'
+  wrongCount: number
+  onShowWrong: () => void
+}) {
+  const student = role === 'student'
+  return (
+    <Card className="flex flex-col items-center gap-4 p-8 text-center">
+      <p className="text-[17px] font-bold text-slate-900">{student ? 'Bạn đã xem hết bài làm' : 'Đã xem hết bài làm'}</p>
+      <p className="max-w-[560px] text-sm text-slate-600">
+        {student
+          ? attempt.diagnosed
+            ? 'Bước tiếp theo: học các học liệu được chọn riêng cho những phần bạn còn sai.'
+            : 'Bước tiếp theo: xem kết quả phân tích để biết phần nào cần luyện thêm.'
+          : 'Đối chiếu các câu sai với chẩn đoán và học liệu được đề xuất cho học sinh.'}
+      </p>
+      <QuickLinks attempt={attempt} role={role} />
+      <div className="flex flex-wrap justify-center gap-4 text-sm">
+        {wrongCount > 0 && (
+          <button type="button" onClick={onShowWrong} className="font-semibold text-indigo-600 hover:underline">
+            Chỉ xem {wrongCount} câu chưa đúng
+          </button>
+        )}
+        <Link to={student ? '/student' : '/teacher/students'} className="text-slate-600 hover:underline">
+          {student ? 'Về trang chủ' : 'Về danh sách học sinh'}
+        </Link>
+      </div>
+    </Card>
+  )
+}
+
+/** Lối tắt sang kết quả phân tích và học liệu đề xuất, để không phải quay lại hay cuộn xuống cuối trang. */
+function QuickLinks({ attempt, role }: { attempt: Attempt; role: 'student' | 'teacher' }) {
+  const base = `/${role}/attempts/${attempt.attempt_id}`
+  return (
+    <div className="flex flex-wrap justify-end gap-2">
+      <LinkButton to={`${base}/diagnosis`} variant="outline" icon={Activity}>
+        {role === 'student' ? 'Kết quả phân tích' : 'Chẩn đoán'}
+      </LinkButton>
+      {/* Lượt chưa chẩn đoán thì chưa có học liệu: trang Kết quả phân tích sẽ chạy chẩn đoán trước */}
+      {attempt.diagnosed && (
+        <LinkButton to={`${base}/recommendations`} icon={Sparkles}>
+          Học liệu đề xuất
+        </LinkButton>
       )}
     </div>
   )

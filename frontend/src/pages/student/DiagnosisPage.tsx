@@ -81,7 +81,20 @@ function Report({ attempt, diagnosis }: { attempt: Attempt; diagnosis: Diagnosis
 
   return (
     <div className="space-y-8">
-      <AttemptProfileCard attempt={attempt} />
+      <div className="space-y-4">
+        <AttemptProfileCard attempt={attempt} />
+        {/* Lối tắt ở đầu trang: không phải cuộn hết bảng tỷ lệ đạt mới thấy nút */}
+        <div className="flex flex-wrap justify-end gap-2">
+          <LinkButton to={`/student/attempts/${attempt.attempt_id}/answers`} variant="outline" icon={ListChecks}>
+            Xem lại bài làm
+          </LinkButton>
+          {diagnosis.recommendations.length > 0 && (
+            <LinkButton to={recommendationsUrl} icon={Sparkles}>
+              Học liệu đề xuất
+            </LinkButton>
+          )}
+        </div>
+      </div>
 
       <div className="flex items-start gap-4 rounded-md border border-slate-200 bg-white px-6 py-6">
         <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
@@ -98,14 +111,9 @@ function Report({ attempt, diagnosis }: { attempt: Attempt; diagnosis: Diagnosis
 
       {diagnosis.status === 'DIAGNOSED' && (
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg">
-              <Activity className="size-5 text-indigo-600" /> Phần bạn cần luyện thêm
-            </h2>
-            <LinkButton to={`/student/attempts/${attempt.attempt_id}/answers`} variant="outline" icon={ListChecks}>
-              Xem lại bài làm
-            </LinkButton>
-          </div>
+          <h2 className="flex items-center gap-2 text-lg">
+            <Activity className="size-5 text-indigo-600" /> Phần bạn cần luyện thêm
+          </h2>
           {diagnosis.broad_weakness_activated && (
             <p className="flex items-center gap-2 text-[13px] text-slate-500">
               <Info className="size-4" /> Điểm dưới 5 nên kể cả phần sai từ 30% số câu cũng được liệt kê, để bạn không bỏ sót.
